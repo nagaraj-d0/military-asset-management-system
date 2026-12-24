@@ -29,7 +29,14 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -100,6 +107,9 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
+            'ssl': {
+                'ca': '/etc/ssl/certs/ca-certificates.crt',
+            },
         },
     }
 }
@@ -140,6 +150,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
@@ -154,6 +165,11 @@ MAILERS = {
 # React frontend
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    os.getenv('FRONTEND_URL', ''),
+]
+
+CORS_ALLOWED_ORIGINS = [
+    origin for origin in CORS_ALLOWED_ORIGINS if origin
 ]
 
 # Django REST Framework
