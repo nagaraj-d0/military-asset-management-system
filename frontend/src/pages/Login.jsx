@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function Login({ onLogin }) {
     const [username, setUsername] = useState("");
@@ -15,20 +15,18 @@ function Login({ onLogin }) {
         setLoading(true);
 
         try {
-            const response = await axios.post(
-                "http://127.0.0.1:8000/api/token/",
-                {
-                    username,
-                    password,
-                }
-            );
+            const response = await api.post("token/", {
+                username,
+                password,
+            });
 
             localStorage.setItem("access_token", response.data.access);
             localStorage.setItem("refresh_token", response.data.refresh);
 
             onLogin();
         } catch (error) {
-            setError("Invalid username or password. Please try again.");
+            console.error("Login error:", error.response?.data || error.message);
+            setError("Login failed. Please check your credentials or try again.");
         } finally {
             setLoading(false);
         }
